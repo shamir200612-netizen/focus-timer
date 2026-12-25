@@ -1,6 +1,5 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>AI集中コーチ</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;background:linear-gradient(180deg,#e8f6fd,#fffdf0);color:#223}
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>💬 AI英会話</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Hiragino Sans',sans-serif;background:linear-gradient(180deg,#e8f6fd,#fffdf0);color:#223}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:4px solid #ffe066;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:clamp(16px,4.6vw,20px);margin:0;white-space:nowrap}.chip{background:#eef7fc;border-radius:999px;padding:5px 10px;font-size:12px;white-space:nowrap}
 main{max-width:480px;margin:auto;padding:12px 12px 92px}.card{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(70,150,190,.14);padding:16px;margin:12px 0}
@@ -16,22 +15,34 @@ nav button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
 canvas{width:100%;background:#f7fcfe;border-radius:14px}
 .row{display:flex;gap:8px}.row>*{flex:1}.pill{display:inline-block;background:#eef7fc;border-radius:999px;padding:4px 10px;margin:2px;font-size:13px}
 ul{padding-left:18px}video{width:100%;border-radius:14px;background:#000}
-.guide{background:#fff8d6}.seg{display:flex;gap:6px}.seg button{flex:1;background:#eef7fc;box-shadow:none}.seg button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
+.guide{background:#fff8d6}.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;background:#eef7fc;box-shadow:none;white-space:nowrap}.seg button.on{background:linear-gradient(90deg,#ffe066,#ffd93b)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef4f8}.item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:0}.done{text-decoration:line-through;color:#999}
+.check{width:30px;height:30px;flex:0 0 30px;border-radius:50%;padding:0;font-size:16px}
+.chatlog{max-height:46vh;overflow:auto}.bubble{max-width:85%;padding:10px 12px;border-radius:16px;margin:6px 0;line-height:1.5}
+.bubble.ai{background:#eef7fc;border-bottom-left-radius:4px}.bubble.me{background:#fff3b0;margin-left:auto;border-bottom-right-radius:4px}
+.bar{height:12px;background:#eef7fc;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffe066,#7fd1f0)}
 </style></head>
-<body data-ls="aiCoach"><header><h1>AI集中コーチ</h1><span class="chip">ローカルAI</span></header>
+<body data-ls="enTalkApp"><header><h1>💬 AI英会話</h1><span class="chip">AI会話</span></header>
 <main>
+
 <section class="page on" id="page-home">
- <div class="card guide"><b>AI集中コーチ</b><p>宿題を言うと、コーチが計画を立ててタイマーで見守るよ。外部送信なしのローカルAI。</p></div>
- <div class="card"><h2>コーチに相談</h2><div id="chat" style="min-height:90px"></div>
- <input id="chatIn" placeholder="例：数学の宿題が終わらない">
- <div class="row"><button class="yellow" onclick="askCoach()">相談する</button><button onclick="voiceAsk()">🎤 声で</button></div></div>
- <div class="card"><h2>集中タイマー</h2><div class="big" id="timerDisp">25:00</div>
- <p><span class="pill" onclick="setTimer(10)">10分</span><span class="pill" onclick="setTimer(15)">15分</span><span class="pill" onclick="setTimer(25)">25分</span><span class="pill" onclick="setTimer(50)">50分</span></p>
- <div class="row"><button class="yellow" onclick="startTimer()">開始</button><button class="ghost" onclick="pauseTimer()">一時停止</button></div>
- <p class="muted" id="timerMsg">終わったら音と読み上げで知らせるよ。</p></div>
-</section><section class="page" id="page-sub"><div class="card"><h2>宿題リスト</h2>
-<input id="taskIn" placeholder="宿題を追加"><button class="yellow wide" onclick="addTask()">追加</button>
-<ul id="tasks"></ul><p class="muted" id="todaySum"></p></div></section>
+ <div class="card guide"><b>AI英会話</b><p>シナリオを選んで英語で話しかけてね。AIが英語で返して、読み上げもするよ。文字入力でもOK。</p></div>
+ <div class="card"><h2>シナリオ</h2>
+ <div class="seg"><button id="sc1" class="on" onclick="setScene(0)">自己紹介</button><button id="sc2" onclick="setScene(1)">買い物</button><button id="sc3" onclick="setScene(2)">野球</button><button id="sc4" onclick="setScene(3)">学校</button></div>
+ <p class="muted" id="sceneHint"></p>
+ <div class="chatlog" id="chat"></div>
+ <div class="row" style="margin-top:8px"><button class="yellow" onclick="voiceEn()">🎤 英語で話す</button><button class="ghost" onclick="restart()">最初から</button></div>
+ <p class="muted" id="voiceMsg">音声認識は対応ブラウザ（Chrome等）で使えます。</p>
+ <input id="enInput" placeholder="Type in English..." onkeydown="if(event.key==='Enter')sendEn()">
+ <button class="wide" onclick="sendEn()">送信</button></div>
+</section>
+<section class="page" id="page-sub"><div class="card"><h2>今日の成果</h2>
+ <div class="big" id="scoreLine">0回</div><p class="muted" id="scoreMsg"></p>
+ <h3>使えるフレーズ</h3><ul id="phrases"></ul>
+ <p class="muted">フレーズをタップすると読み上げるよ。</p></div></section>
+
+
 <section class="page" id="page-account">
  <div class="card guide"><b>アカウント</b><p>記録を残すにはアカウントを作ってね。認証コードがメールに届くよ。</p><p class="muted" id="accountState"></p></div>
  <div class="card"><h2>ログイン・会員登録</h2>
@@ -56,10 +67,11 @@ ul{padding-left:18px}video{width:100%;border-radius:14px;background:#000}
   <img id="filePreview" style="display:none;width:100%;border-radius:14px" alt="プレビュー">
   <p class="muted" id="fileMsg"></p>
  </div>
-</section></main>
+</section>
+</main>
 <nav>
 <button data-page="home" class="on" onclick="showPage('home')">ホーム</button>
-<button data-page="sub" onclick="showPage('sub')">宿題</button>
+<button data-page="sub" onclick="showPage('sub')">成果</button>
 <button data-page="account" onclick="showPage('account')">アカウント</button>
 <button onclick="location.href='https://shamir200612-netizen.github.io/kansha-portal/'">ポータル</button>
 </nav>
@@ -68,7 +80,8 @@ const $=id=>document.getElementById(id);
 const GAS_URL='https://script.google.com/macros/s/AKfycbxLj77EG5YHf1d--ONsfyz1t_ZEkiFQta4HvF76bQGggmYNqjTXGD7SYGVJylhsjMH7IQ/exec';
 async function gasPost(d){const u=GAS_URL+'?'+new URLSearchParams(d);const r=await fetch(u);return r.json();}
 function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+name));
-document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));window.scrollTo(0,0);
+if(window.onPage)onPage(name);}
 async function sha256(s){if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
 return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'fallback-'+h;}
@@ -125,56 +138,85 @@ function handleFile(input){
  const okTypes=['image/png','image/jpeg','image/webp','application/pdf'];
  if(!okTypes.includes(f.type)){$('fileMsg').textContent='画像（PNG/JPEG/WebP）かPDFだけ送れます。';return;}
  if(f.size>2*1024*1024){$('fileMsg').textContent='2MBまでです。';return;}
- const r=new FileReader();r.onload=()=>{localStorage.setItem(LSKEY+'File',r.result);
+ const r=new FileReader();r.onload=()=>{try{localStorage.setItem(LSKEY+'File',r.result);}catch(e){}
  $('fileMsg').textContent='安全に保存しました（外部送信なし・端末内だけ）：'+f.name;
  if(f.type.startsWith('image/')){$('filePreview').src=r.result;$('filePreview').style.display='block';}};
  r.readAsDataURL(f);
 }
 renderAccount();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 
-const KB=[
- [/数学|算数/,'数学は「例題を1問見てから類題を3問」が効くよ。まず25分タイマーで3問だけやろう。'],
- [/英語/,'英語は音読が最強。教科書を声に出して3回読んでから単語チェックしよう。'],
- [/眠|ねむ/,'眠いときは15分だけ集中→5分休憩。顔を洗って水を飲むのも効くよ。'],
- [/終わらない|多い/,'全部やろうとしないで、1番小さい宿題から片付けよう。終わった感が次を呼ぶよ。'],
- [/やる気|だる/,'やる気は始めてから出るもの。タイマー10分だけ押してみて。'],
- [/国語|漢字/,'漢字は書くより「見て思い出す」テスト形式が覚えるよ。'],
- [/理科|社会/,'理科・社会は図や年表を声に出して説明すると定着するよ。'],
+const SCENES=[
+ {name:'自己紹介',hint:'名前・好きなもの・住んでるところを言ってみよう。例：My name is Kansha. I like baseball.',
+  open:"Hi! I'm Nori. What's your name?",
+  rules:[
+   [/my name is (\w+)/i,(m)=>'Nice to meet you, '+cap(m[1])+'! Where are you from?'],
+   [/from|live in|yokohama|japan/i,()=>'Oh, Yokohama! Do you like baseball?'],
+   [/like|love|baseball|soccer|music/i,()=>'That sounds fun! What do you do on weekends?'],
+   [/weekend|play|practice|study/i,()=>'Great! You speak English very well. See you next time!'],
+  ],
+  fallback:["I see! Tell me more.","Good! Can you say that in another way?","Nice try! What else?"],
+  phrases:['My name is Kansha.','I live in Yokohama.','I like baseball.','Nice to meet you.']},
+ {name:'買い物',hint:'店員さんと会話。例：How much is this? / I want this one.',
+  open:'Hello! Welcome to our shop. Can I help you?',
+  rules:[
+   [/how much/i,()=>'It is five hundred yen. Do you want it?'],
+   [/want|buy|this one|please/i,()=>'OK! Anything else?'],
+   [/no|that.?s all|thank/i,()=>'Thank you very much! Have a nice day!'],
+   [/expensive|cheap|discount/i,()=>'Sorry, no discount today. But it is very good!'],
+  ],
+  fallback:["Sorry, could you say that again?","We have many things here. What do you want?"],
+  phrases:['How much is this?','I want this one, please.',"That's all, thank you.",'Do you have a smaller one?']},
+ {name:'野球',hint:'野球の話を英語で。例：I play baseball. I am a second baseman.',
+  open:'Hey! Do you play baseball?',
+  rules:[
+   [/second|position/i,()=>'Second baseman! That is an important position. Are you fast?'],
+   [/yes|play|i do/i,()=>'Cool! What position do you play?'],
+   [/fast|run|quick/i,()=>'Wow! Do you practice every day?'],
+   [/practice|every day|weekend/i,()=>'Keep it up! You will be a great player!'],
+  ],
+  fallback:["Baseball is fun, right?","Tell me about your team!"],
+  phrases:['I play baseball.','I am a second baseman.','My team won the game.','I practice on weekends.']},
+ {name:'学校',hint:'学校の話。例：My favorite subject is English.',
+  open:'Hi! How was school today?',
+  rules:[
+   [/favorite|subject|english|math|science/i,()=>'Nice! Is it difficult?'],
+   [/difficult|hard|easy/i,()=>'I understand. Do you have homework today?'],
+   [/homework|yes|no/i,()=>'Good luck with your homework! See you tomorrow!'],
+   [/fun|good|great|tired/i,()=>'What is your favorite subject?'],
+  ],
+  fallback:["Oh really? Tell me more about school.","What did you do today?"],
+  phrases:['My favorite subject is English.','School was fun today.','I have homework.','See you tomorrow.']},
 ];
-function coachReply(q){for(const [re,a] of KB)if(re.test(q))return a;
- return 'いいね。まず宿題リストに追加して、25分タイマーで1つだけ進めよう。終わったら教えて。';}
-function addChat(who,txt){$('chat').innerHTML+='<p><b>'+who+'：</b>'+txt.replace(/</g,'&lt;')+'</p>';}
-function askCoach(){const q=$('chatIn').value.trim();if(!q)return;addChat('きみ',q);
- const a=coachReply(q);addChat('コーチ',a);$('chatIn').value='';
- const u=new SpeechSynthesisUtterance(a);u.lang='ja-JP';speechSynthesis.speak(u);}
-function voiceAsk(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){addChat('コーチ','このブラウザは音声認識に未対応だよ。Chromeで開いてみて。');return;}
- const rec=new SR();rec.lang='ja-JP';rec.onresult=e=>{$('chatIn').value=e.results[0][0].transcript;askCoach();};rec.start();}
-let remain=25*60,timerInt2=null,phase='集中';
-function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function setTimer(m){remain=m*60;phase='集中';$('timerDisp').textContent=fmt(remain);}
-function startTimer(){clearInterval(timerInt2);$('timerMsg').textContent=phase+'中…';
- timerInt2=setInterval(()=>{remain--;$('timerDisp').textContent=fmt(Math.max(remain,0));
-  if(remain<=0){clearInterval(timerInt2);beep();
-   if(phase==='集中'){phase='休憩';remain=5*60;$('timerMsg').textContent='集中おつかれ！5分休憩しよう。';
-    speak('集中おつかれさま。5分休憩しよう。');logFocus();startTimer();}
-   else{phase='集中';remain=25*60;$('timerMsg').textContent='休憩終わり。次いこう！';speak('休憩終わり。次いこう。');}
-   $('timerDisp').textContent=fmt(remain);}},1000);}
-function pauseTimer(){clearInterval(timerInt2);$('timerMsg').textContent='一時停止中';}
-function beep(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();
- o.frequency.value=880;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.4);}catch(e){}}
-function speak(t){const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.speak(u);}
-function logFocus(){const k='focusLog';const d=JSON.parse(localStorage.getItem(k)||'[]');d.push(Date.now());
- localStorage.setItem(k,JSON.stringify(d));renderTasks();}
-function tasks(){return JSON.parse(localStorage.getItem('coachTasks')||'[]');}
-function addTask(){const v=$('taskIn').value.trim();if(!v)return;const t=tasks();t.push({v,done:false});
- localStorage.setItem('coachTasks',JSON.stringify(t));$('taskIn').value='';renderTasks();}
-function toggleTask(i){const t=tasks();t[i].done=!t[i].done;localStorage.setItem('coachTasks',JSON.stringify(t));renderTasks();}
-function renderTasks(){const t=tasks();
- $('tasks').innerHTML=t.map((x,i)=>'<li><label><input type="checkbox" style="width:auto" '+(x.done?'checked':'')+' onchange="toggleTask('+i+')"> '+(x.done?'<s>'+x.v.replace(/</g,'&lt;')+'</s>':x.v.replace(/</g,'&lt;'))+'</label></li>').join('')||'<li>まだありません</li>';
- const today=new Date().toDateString();const n=JSON.parse(localStorage.getItem('focusLog')||'[]').filter(x=>new Date(x).toDateString()===today).length;
- $('todaySum').textContent='今日の集中セット：'+n+'回';}
-addChat('コーチ','やあ！今日の宿題、教えて。計画立てるよ。');renderTasks();
+let scene=0,turns=0,fbIdx=0;
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function bubble(txt,who){const d=document.createElement('div');d.className='bubble '+who;d.textContent=txt;
+ $('chat').appendChild(d);$('chat').scrollTop=99999;}
+function speakEn(t){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.92;speechSynthesis.speak(u);}
+function setScene(i){scene=i;['sc1','sc2','sc3','sc4'].forEach((id,k)=>$(id).classList.toggle('on',k===i));restart();}
+function restart(){$('chat').innerHTML='';turns=0;fbIdx=0;
+ $('sceneHint').textContent=SCENES[scene].hint;
+ bubble(SCENES[scene].open,'ai');speakEn(SCENES[scene].open);renderPhrases();renderScore();}
+function reply(txt){
+ const sc=SCENES[scene];
+ for(const [re,fn] of sc.rules){const m=txt.match(re);if(m)return fn(m);}
+ return sc.fallback[fbIdx++%sc.fallback.length];
+}
+function answer(txt){if(!txt.trim())return;bubble(txt,'me');turns++;
+ const key='enTalk_'+new Date().toDateString();
+ localStorage.setItem(key,(Number(localStorage.getItem(key))||0)+1);
+ setTimeout(()=>{const r=reply(txt);bubble(r,'ai');speakEn(r);renderScore();},500);}
+function sendEn(){answer($('enInput').value);$('enInput').value='';}
+function voiceEn(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('voiceMsg').textContent='このブラウザは音声認識に未対応です。Chromeで開いてみてね。文字入力でもOK。';return;}
+ const rec=new SR();rec.lang='en-US';$('voiceMsg').textContent='Listening... 英語で話してね';
+ rec.onresult=e=>{const txt=e.results[0][0].transcript;$('voiceMsg').textContent='聞き取り：'+txt;answer(txt);};
+ rec.onerror=()=>{$('voiceMsg').textContent='聞き取れなかった。マイク許可を確認してね。';};rec.start();}
+function renderPhrases(){$('phrases').innerHTML=SCENES[scene].phrases.map(p=>'<li><a href="#" onclick="speakEn(\''+p.replace(/'/g,"\\'")+'\');return false;">'+esc(p)+'</a></li>').join('');}
+function renderScore(){const n=Number(localStorage.getItem('enTalk_'+new Date().toDateString()))||0;
+ $('scoreLine').textContent='今日 '+n+'回';
+ $('scoreMsg').textContent=n>=10?'すごい！今日はよく話したね🎉':n>=5?'いいペース！あと'+(10-n)+'回で10回達成':'目標は1日10回。あと'+(10-n)+'回だよ。';}
+restart();
 
 </script></body></html>
